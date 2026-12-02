@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==============================
+// ENUMS
+// ==============================
+
+enum Role {
+  CUSTOMER
+  SELLER
+  ADMIN
+}
+
+enum SellerStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+// ==============================
+// USER MODEL
+// ==============================
+
+model User {
+  id           String  @id @default(uuid())
+  name         String
+  email        String  @unique
+  passwordHash String?
+  phone        String?
+  avatar       String?
+
+  role       Role    @default(CUSTOMER)
+  isVerified Boolean @default(false)
+  isActive   Boolean @default(true)
+
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  addresses     Address[]
+  sessions      Session[]
+  sellerProfile SellerProfile?
+
+  @@index([role])
+  @@map("users")
+}
+
+// ==============================
+// ADDRESS MODEL
+// ==============================
+
+model Address {
+  id         String  @id @default(uuid())
+  userId     String
+  fullName   String
+  phone      String
+  street     String
+  apartment  String?
+  city       String
+  state      String?
+  postalCode String?
+  country    String  @default("Bangladesh")
+  isDefault  Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+// ==============================
+// SESSION MODEL
+// ==============================
+
+model Session {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  userAgent String?
+  ipAddress String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+// ==============================
+// SELLER PROFILE MODEL
+// ==============================
+
+model SellerProfile {
+  id            String  @id @default(uuid())
+  userId        String  @unique
+  storeName     String
+  slug          String  @unique
+  description   String?
+  logo          String?
+  banner        String?
+  businessEmail String?
+  businessPhone String?
+
+  status SellerStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@map("seller_profiles")
+}

@@ -31,3 +31,18 @@ Thumbs.db
 
 # Deployment
 .vercel/
+
+# AI agent configuration
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
+
+# Generated Prisma Client
+apps/api/src/generated/prisma/
+
+# Local Prisma development files
+.prisma/
+
+# Accidental file
+/tore --staged*
